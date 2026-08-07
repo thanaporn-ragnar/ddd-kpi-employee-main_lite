@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KPI Plan Q3/2026 — Thanaporn Chotirangsan (Muk)</title>
+<style>
+  :root{
+    color-scheme: light;
+    --surface-1:      #fcfcfb;
+    --page-plane:      #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --muted:          #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --good:           #0ca30c;
+
+    /* categorical — fixed order, one color per Objective, reused everywhere */
+    --obj1: #2a78d6; /* blue    — Customer Retention & Renewal */
+    --obj2: #eb6834; /* orange  — Revenue Growth: New Client   */
+    --obj3: #1baf7a; /* aqua    — Onboarding & Satisfaction    */
+    --obj4: #eda100; /* yellow  — Issue Resolution & SLA       */
+    --obj5: #e87ba4; /* magenta — Team Development             */
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--page-plane);
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
+    color:var(--text-primary);}
+
+  #deck{position:relative;width:100%;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+
+  .slide{
+    position:absolute;inset:0;margin:auto;
+    width:min(96vw, 177.78vh);
+    height:min(54vw, 100vh);
+    max-width:1280px; max-height:720px;
+    background:var(--surface-1);
+    border-radius:6px;
+    box-shadow:0 8px 30px rgba(11,11,11,0.12);
+    padding:56px 64px;
+    display:flex;flex-direction:column;
+    opacity:0; visibility:hidden; transform: translateX(24px);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .slide.active{opacity:1;visibility:visible;transform:translateX(0);}
+
+  .kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:6px;}
+  h1{font-size:40px;margin:0 0 8px 0;font-weight:800;letter-spacing:-.01em;}
+  h2{font-size:28px;margin:0 0 4px 0;font-weight:800;}
+  .subtitle{font-size:17px;color:var(--text-secondary);margin:0 0 4px 0;}
+  .tiny{font-size:12.5px;color:var(--muted);}
+
+  /* ---------- Slide 1 : Title ---------- */
+  .title-slide{justify-content:center;align-items:flex-start;position:relative;}
+  .title-slide .tag{display:inline-block;background:var(--text-primary);color:#fff;font-size:12px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;padding:6px 14px;border-radius:100px;margin-bottom:28px;}
+  .title-slide h1{font-size:52px;max-width:820px;}
+  .title-meta{margin-top:32px;display:flex;gap:32px;flex-wrap:wrap;}
+  .title-meta div{border-left:3px solid var(--obj1);padding-left:14px;}
+  .title-meta .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
+  .title-meta .val{font-size:16px;font-weight:700;}
+  .corner-mark{position:absolute;right:64px;bottom:56px;text-align:right;color:var(--muted);font-size:12.5px;}
+
+  /* ---------- Slide 2 : Strategic Alignment (cascade) ---------- */
+  .cascade{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:center;}
+  .cas-row{display:flex;align-items:center;gap:16px;}
+  .cas-arrow{color:var(--muted);font-size:20px;flex:0 0 20px;text-align:center;}
+  .cas-box{flex:1;border:1.5px solid var(--gridline);border-radius:8px;padding:14px 18px;background:var(--page-plane);}
+  .cas-box .cas-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:4px;}
+  .cas-box .cas-text{font-size:14.5px;color:var(--text-primary);line-height:1.4;}
+  .cas-box.goal{border-color:var(--text-primary);}
+  .theme-chips, .kpi-chips, .obj-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+  .chip{font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:100px;border:1.5px solid var(--gridline);color:var(--text-secondary);}
+  .chip.on{border-color:var(--text-primary);color:var(--text-primary);background:#fff;}
+  .chip.primary{background:var(--text-primary);color:#fff;border-color:var(--text-primary);}
+  .obj-chip{font-size:13px;font-weight:700;padding:6px 13px;border-radius:100px;color:#fff;display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 9px;}
+
+  .weight-bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin-top:14px;border:1px solid var(--border);}
+  .weight-bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:800;
+    border-right:2px solid var(--surface-1);}
+  .weight-bar div:last-child{border-right:none;}
+  .weight-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text-secondary);}
+  .weight-legend span{display:inline-flex;align-items:center;gap:6px;}
+
+  /* ---------- Slides 3-7 : KPI Overview ---------- */
+  .kpi-slide{flex-direction:row;gap:40px;}
+  .kpi-left{flex:0 0 220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;}
+  .ring{position:relative;width:170px;height:170px;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-label .pct{font-size:34px;font-weight:800;line-height:1;}
+  .ring-label .pct-sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px;}
+  .kpi-linkchip{margin-top:18px;text-align:center;font-size:12.5px;font-weight:700;padding:8px 14px;border-radius:8px;border:1.5px solid var(--gridline);color:var(--text-secondary);}
+  .kpi-linkchip b{color:var(--text-primary);display:block;font-size:13px;margin-bottom:2px;}
+
+  .kpi-right{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .obj-title-row{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+  .kr-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:18px;}
+  .kr-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+    padding:0 10px 8px 0;border-bottom:1.5px solid var(--gridline);font-weight:700;}
+  .kr-table td{padding:9px 10px 9px 0;border-bottom:1px solid var(--gridline);vertical-align:top;}
+  .kr-table td.target{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.03em;}
+  .badge.lead{background:#eef3fb;color:#184f95;}
+  .badge.lag{background:#fdeee8;color:#8a3418;}
+
+  .activities-block{margin-top:auto;}
+  .activities-block .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;margin-bottom:8px;}
+  .act-list{display:flex;gap:10px;flex-wrap:wrap;}
+  .act-pill{font-size:12.5px;padding:7px 12px;border-radius:8px;background:var(--page-plane);border:1px solid var(--gridline);color:var(--text-primary);}
+  .act-pill b{font-weight:800;}
+
+  /* ---------- Slide 8: Roadmap ---------- */
+  .roadmap{flex:1;display:flex;flex-direction:column;}
+  .roadmap-grid{flex:1;display:grid;grid-template-columns:170px 1fr 1fr 1fr;gap:2px;margin-top:10px;}
+  .roadmap-grid .head{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;
+    padding:6px 8px;border-bottom:2px solid var(--gridline);}
+  .roadmap-grid .rowlabel{font-size:13px;font-weight:800;padding:10px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--gridline);}
+  .roadmap-grid .cell{border-bottom:1px solid var(--gridline);border-left:1px solid var(--gridline);padding:8px;display:flex;gap:5px;flex-wrap:wrap;align-content:flex-start;}
+  .act-chip{font-size:11px;font-weight:800;color:#fff;padding:3px 8px;border-radius:5px;}
+  .milestones{display:grid;grid-template-columns:170px 1fr 1fr 1fr;gap:2px;margin-top:8px;}
+  .milestones .m{font-size:11.5px;color:var(--text-secondary);padding:8px;border-left:1px solid var(--gridline);line-height:1.35;}
+  .milestones .m:first-child{border-left:none;}
+
+  /* ---------- shared footer / nav ---------- */
+  .slide-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--gridline);}
+  .slide-footer .brand{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.03em;}
+  .slide-footer .pageno{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  .obj-key{font-size:11px;font-weight:800;color:#fff;padding:3px 9px;border-radius:100px;display:inline-flex;align-items:center;gap:5px;}
+
+  /* nav controls */
+  #controls{position:fixed;left:0;right:0;bottom:14px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:20;}
+  #dots{display:flex;gap:7px;}
+  #dots button{width:9px;height:9px;border-radius:50%;border:none;background:var(--baseline);cursor:pointer;padding:0;}
+  #dots button.active{background:var(--text-primary);width:22px;border-radius:5px;transition:width .2s;}
+  .navbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--text-primary);
+    font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(11,11,11,.08);}
+  .navbtn:hover{background:var(--page-plane);}
+  .navbtn:disabled{opacity:.35;cursor:default;}
+  #notesToggle{position:fixed;top:16px;right:16px;z-index:20;font-size:12px;font-weight:700;color:var(--text-secondary);
+    background:#fff;border:1px solid var(--border);border-radius:100px;padding:7px 14px;cursor:pointer;}
+  #notesPanel{position:fixed;left:0;right:0;bottom:0;background:var(--text-primary);color:#fff;padding:20px 40px;
+    font-size:14.5px;line-height:1.5;max-height:32vh;overflow:auto;transform:translateY(100%);transition:transform .25s ease;z-index:19;}
+  #notesPanel.open{transform:translateY(0);}
+  #notesPanel .nlbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#c3c2b7;font-weight:700;margin-bottom:8px;}
+
+  @media print{
+    #controls,#notesToggle,#notesPanel{display:none;}
+    .slide{position:relative;opacity:1;visibility:visible;transform:none;page-break-after:always;box-shadow:none;margin:0 auto;}
+    #deck{height:auto;display:block;}
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- Slide 1 — Title -->
+  <section class="slide title-slide active" data-note="เกริ่นว่านี่คือแผน KPI ไตรมาส Q3/2026 ที่ align กับ KPI Company ของ Oak (CEO) — เน้นว่าเอกสารนี้ผ่านการ co-author และยืนยันตัวเลขทุกจุดกับ Muk แล้ว">
+    <span class="tag">Ragnar Corporation · Client Touchpoint Management</span>
+    <h1>KPI Plan<br>Q3 / 2026</h1>
+    <p class="subtitle" style="max-width:640px;">แผนการทำงานและตัวชี้วัดผลงานประจำไตรมาสที่ 3 ปี 2026</p>
+    <div class="title-meta">
+      <div><div class="lbl">Employee</div><div class="val">Thanaporn Chotirangsan (Muk)</div></div>
+      <div><div class="lbl">Position</div><div class="val">Customer Success Assistant Manager</div></div>
+      <div><div class="lbl">Team</div><div class="val">Client Touchpoint Management (CTM)</div></div>
+      <div><div class="lbl">Quarter</div><div class="val">1 ก.ค. – 30 ก.ย. 2026</div></div>
+    </div>
+    <div class="corner-mark">Q-Start Presentation<br>Reports to: Kaimook Wannisiri (Sales Director)</div>
+  </section>
+
+  <!-- Slide 2 — Strategic Alignment -->
+  <section class="slide" data-note="เน้นว่างานของ Muk ในไตรมาสนี้เชื่อมตรงกับ Strategic Theme Standard และ Scaling ของ Ragnar ผ่าน KPI Company สองข้อหลักคือ Financial Management และ Operational Excellence">
+    <div class="kicker">Slide 2 · Strategic Alignment</div>
+    <h2>จาก Company Goal สู่ KPI ส่วนตัวของ Muk</h2>
+    <p class="subtitle">งานของฉันในไตรมาสนี้เชื่อมตรงกับ Strategic Theme "Standard" และ "Scaling" ของ Ragnar</p>
+    <div class="cascade">
+      <div class="cas-row">
+        <div class="cas-box goal" style="flex:1;">
+          <div class="cas-label">Company Goal</div>
+          <div class="cas-text">ก้าวสู่การเป็นบริษัท B2B ที่ขับเคลื่อนด้วย AI อย่างแท้จริงภายในสิ้นปี 2026 — ศูนย์กลางเทคโนโลยี/ที่ปรึกษา SaaS · Cybersecurity · Privacy</div>
+        </div>
+      </div>
+      <div class="cas-row"><div class="cas-arrow">↓</div></div>
+      <div class="cas-row">
+        <div class="cas-box" style="flex:1;">
+          <div class="cas-label">Strategic Theme (Q3/2026)</div>
+          <div class="theme-chips">
+            <span class="chip primary">Standard</span>
+            <span class="chip primary">Scaling</span>
+            <span class="chip">Agility</span>
+            <span class="chip">Monetization</span>
+          </div>
+        </div>
+      </div>
+      <div class="cas-row"><div class="cas-arrow">↓</div></div>
+      <div class="cas-row">
+        <div class="cas-box" style="flex:1;">
+          <div class="cas-label">KPI Company · Owner: Oak (CEO)</div>
+          <div class="kpi-chips">
+            <span class="chip primary">KPI3 — Financial Management</span>
+            <span class="chip primary">KPI4 — Operational Excellence</span>
+            <span class="chip">KPI1, 2, 5, 6, 7 (Secondary)</span>
+          </div>
+        </div>
+      </div>
+      <div class="cas-row"><div class="cas-arrow">↓</div></div>
+      <div class="cas-row">
+        <div class="cas-box" style="flex:1;background:#fff;">
+          <div class="cas-label">Personal KPI — 5 Objectives (Weight 100%)</div>
+          <div class="obj-chips">
+            <span class="obj-chip" style="background:var(--obj1)"><i class="dot"></i>Retention &amp; Renewal 25%</span>
+            <span class="obj-chip" style="background:var(--obj2)"><i class="dot"></i>Revenue Growth 25%</span>
+            <span class="obj-chip" style="background:var(--obj3)"><i class="dot"></i>Onboarding &amp; CSAT 20%</span>
+            <span class="obj-chip" style="background:var(--obj4)"><i class="dot"></i>SLA &amp; Advocacy 15%</span>
+            <span class="obj-chip" style="background:var(--obj5)"><i class="dot"></i>Team Development 15%</span>
+          </div>
+          <div class="weight-bar">
+            <div style="width:25%;background:var(--obj1);">25%</div>
+            <div style="width:25%;background:var(--obj2);">25%</div>
+            <div style="width:20%;background:var(--obj3);">20%</div>
+            <div style="width:15%;background:var(--obj4);">15%</div>
+            <div style="width:15%;background:var(--obj5);">15%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">2 / 8</span></div>
+  </section>
+
+  <!-- Slide 3 — Objective 1 -->
+  <section class="slide kpi-slide" data-note="เน้นว่า Objective 1-2 (รวม 50%) เป็นแกนรายได้ที่จับต้องได้เป็นตัวเลข — renewal คือฐานรายได้เดิมที่ต้องรักษาไว้ก่อน">
+    <div class="kpi-left">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--gridline)" stroke-width="14"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--obj1)" stroke-width="14"
+            stroke-dasharray="452.4" stroke-dashoffset="339.3" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label"><div class="pct" style="color:var(--obj1)">25%</div><div class="pct-sub">Weight</div></div>
+      </div>
+      <div class="kpi-linkchip"><b>KPI3</b>Financial Management<br><span class="tiny">Primary Contribution</span></div>
+    </div>
+    <div class="kpi-right">
+      <div class="kicker">Slide 3 · KPI Overview 1 / 5</div>
+      <div class="obj-title-row"><h2 style="color:var(--obj1)">Customer Retention &amp; Renewal</h2></div>
+      <table class="kr-table">
+        <tr><th>Key Result</th><th>Target</th><th></th></tr>
+        <tr><td>ต่อสัญญาลูกค้าให้ครบ 5 accounts มูลค่ารวม</td><td class="target">1,400,000 บาท</td><td><span class="badge lag">Lag</span></td></tr>
+        <tr><td>เริ่มบทสนทนา renewal ล่วงหน้า ≥60 วันก่อนวันครบสัญญา</td><td class="target">100% ของ accounts</td><td><span class="badge lead">Lead</span></td></tr>
+        <tr><td>Churn rate ของ 5 accounts ที่ต้อง renew</td><td class="target">0%</td><td><span class="badge lag">Lag</span></td></tr>
+      </table>
+      <div class="activities-block">
+        <div class="lbl">Top Activities</div>
+        <div class="act-list">
+          <span class="act-pill"><b>A1</b> · ทบทวน renewal pipeline (M1)</span>
+          <span class="act-pill"><b>A2</b> · เริ่มบทสนทนา renewal (M1)</span>
+          <span class="act-pill"><b>A8</b> · เจรจา/ปิด renewal (M2)</span>
+        </div>
+      </div>
+      <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">3 / 8</span></div>
+    </div>
+  </section>
+
+  <!-- Slide 4 — Objective 2 -->
+  <section class="slide kpi-slide" data-note="เน้นว่า new-client 6 accounts มาจาก lead ที่มีอยู่แล้วรอปิด ไม่ใช่ upsell จาก account เดิม — เป็นงานร่วมกับทีม Sales">
+    <div class="kpi-left">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--gridline)" stroke-width="14"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--obj2)" stroke-width="14"
+            stroke-dasharray="452.4" stroke-dashoffset="339.3" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label"><div class="pct" style="color:var(--obj2)">25%</div><div class="pct-sub">Weight</div></div>
+      </div>
+      <div class="kpi-linkchip"><b>KPI3</b>Financial Management<br><span class="tiny">Primary Contribution</span></div>
+    </div>
+    <div class="kpi-right">
+      <div class="kicker">Slide 4 · KPI Overview 2 / 5</div>
+      <div class="obj-title-row"><h2 style="color:var(--obj2)">Revenue Growth — New Client Deal Closing</h2></div>
+      <table class="kr-table">
+        <tr><th>Key Result</th><th>Target</th><th></th></tr>
+        <tr><td>ปิดดีลลูกค้าใหม่ครบ 6 accounts มูลค่ารวม</td><td class="target">3,000,000 บาท</td><td><span class="badge lag">Lag</span></td></tr>
+        <tr><td>ติดตาม Lead/Opportunity ที่มีอยู่ทุกสัปดาห์</td><td class="target">100% ของ pipeline</td><td><span class="badge lead">Lead</span></td></tr>
+      </table>
+      <div class="activities-block">
+        <div class="lbl">Top Activities</div>
+        <div class="act-list">
+          <span class="act-pill"><b>A3</b> · ทบทวน pipeline กับ Kaimook (M1)</span>
+          <span class="act-pill"><b>A9</b> · ปิดดีลล็อตแรก ≥3/6 (M2)</span>
+          <span class="act-pill"><b>A15</b> · ปิดดีลที่เหลือให้ครบ 6/6 (M3)</span>
+        </div>
+      </div>
+      <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">4 / 8</span></div>
+    </div>
+  </section>
+
+  <!-- Slide 5 — Objective 3 -->
+  <section class="slide kpi-slide" data-note="CSAT/NPS ยังไม่มี baseline คะแนน — Month 1 คือการสร้าง baseline ก่อน ตัวเลข onboarding 45 วันคอนเฟิร์มโดย Muk แล้ว">
+    <div class="kpi-left">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--gridline)" stroke-width="14"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--obj3)" stroke-width="14"
+            stroke-dasharray="452.4" stroke-dashoffset="361.9" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label"><div class="pct" style="color:var(--obj3)">20%</div><div class="pct-sub">Weight</div></div>
+      </div>
+      <div class="kpi-linkchip"><b>KPI4</b>Operational Excellence<br><span class="tiny">Primary Contribution</span></div>
+    </div>
+    <div class="kpi-right">
+      <div class="kicker">Slide 5 · KPI Overview 3 / 5</div>
+      <div class="obj-title-row"><h2 style="color:var(--obj3)">Customer Onboarding &amp; Satisfaction</h2></div>
+      <table class="kr-table">
+        <tr><th>Key Result</th><th>Target</th><th></th></tr>
+        <tr><td>Onboard ลูกค้าใหม่ครบ 100% หลังเซ็นสัญญา</td><td class="target">ภายใน 45 วัน</td><td><span class="badge lag">Lag</span></td></tr>
+        <tr><td>ส่ง CSAT survey ให้บัญชีที่ onboard สำเร็จ</td><td class="target">100% coverage</td><td><span class="badge lead">Lead</span></td></tr>
+        <tr><td>สร้าง CSAT/NPS baseline ครั้งแรก (คะแนน target รอ baseline)</td><td class="target">1 baseline / เดือน 1</td><td><span class="badge lead">Lead</span></td></tr>
+      </table>
+      <div class="activities-block">
+        <div class="lbl">Top Activities</div>
+        <div class="act-list">
+          <span class="act-pill"><b>A4</b> · ตั้ง survey tool + baseline (M1)</span>
+          <span class="act-pill"><b>A5</b> · ทำ Onboarding SOP (M1)</span>
+          <span class="act-pill"><b>A10/A16</b> · Onboard ลูกค้าใหม่ (M2-3)</span>
+        </div>
+      </div>
+      <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">5 / 8</span></div>
+    </div>
+  </section>
+
+  <!-- Slide 6 — Objective 4 -->
+  <section class="slide kpi-slide" data-note="SLA 4 ชม. เป็นมาตรฐานทีมที่มีอยู่แล้ว ส่วน threshold 95% และ resolution time 24 ชม. เป็นตัวเลขที่ Muk เลือกยืนยันจากตัวเลือกที่เสนอไป">
+    <div class="kpi-left">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--gridline)" stroke-width="14"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--obj4)" stroke-width="14"
+            stroke-dasharray="452.4" stroke-dashoffset="384.5" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label"><div class="pct" style="color:var(--obj4)">15%</div><div class="pct-sub">Weight</div></div>
+      </div>
+      <div class="kpi-linkchip"><b>KPI4</b>Operational Excellence<br><span class="tiny">Primary Contribution</span></div>
+    </div>
+    <div class="kpi-right">
+      <div class="kicker">Slide 6 · KPI Overview 4 / 5</div>
+      <div class="obj-title-row"><h2 style="color:var(--obj4)">Issue Resolution &amp; Customer Advocacy (SLA)</h2></div>
+      <table class="kr-table">
+        <tr><th>Key Result</th><th>Target</th><th></th></tr>
+        <tr><td>ตอบกลับลูกค้าภายใน SLA 4 ชั่วโมง</td><td class="target">≥95% ของ case</td><td><span class="badge lead">Lead</span></td></tr>
+        <tr><td>Resolution time เฉลี่ยของ case ทั้งหมด</td><td class="target">≤24 ชั่วโมง</td><td><span class="badge lag">Lag</span></td></tr>
+        <tr><td>Case ที่ escalate ไปทีม Product/Support ถูกบันทึกและติดตามจนปิด</td><td class="target">100%</td><td><span class="badge lead">Lead</span></td></tr>
+      </table>
+      <div class="activities-block">
+        <div class="lbl">Top Activities</div>
+        <div class="act-list">
+          <span class="act-pill"><b>A6</b> · ตั้ง ticket/SLA log (M1)</span>
+          <span class="act-pill"><b>A12</b> · ติดตาม SLA รายเดือน (M2)</span>
+          <span class="act-pill"><b>A18</b> · รายงานสรุปไตรมาส (M3)</span>
+        </div>
+      </div>
+      <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">6 / 8</span></div>
+    </div>
+  </section>
+
+  <!-- Slide 7 — Objective 5 -->
+  <section class="slide kpi-slide" data-note="Objective นี้คือการลงทุนกับ Nan Peeraya ระยะยาว — cadence รายเดือน + weekly check-in เป็นค่าที่ Muk เลือกยืนยันแล้ว">
+    <div class="kpi-left">
+      <div class="ring">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--gridline)" stroke-width="14"/>
+          <circle cx="85" cy="85" r="72" fill="none" stroke="var(--obj5)" stroke-width="14"
+            stroke-dasharray="452.4" stroke-dashoffset="384.5" stroke-linecap="round"/>
+        </svg>
+        <div class="ring-label"><div class="pct" style="color:var(--obj5)">15%</div><div class="pct-sub">Weight</div></div>
+      </div>
+      <div class="kpi-linkchip"><b>KPI5</b>Team Leadership &amp; Development<br><span class="tiny">Secondary Contribution</span></div>
+    </div>
+    <div class="kpi-right">
+      <div class="kicker">Slide 7 · KPI Overview 5 / 5</div>
+      <div class="obj-title-row"><h2 style="color:var(--obj5)">Team Development — Mentoring Nan Peeraya</h2></div>
+      <table class="kr-table">
+        <tr><th>Key Result</th><th>Target</th><th></th></tr>
+        <tr><td>1:1 mentoring แบบทางการรายเดือน + informal check-in รายสัปดาห์</td><td class="target">3/3 ครั้ง + ≥10/13 สัปดาห์</td><td><span class="badge lead">Lead</span></td></tr>
+        <tr><td>Nan Peeraya รับผิดชอบดูแล customer account ได้เอง</td><td class="target">≥1 account</td><td><span class="badge lag">Lag</span></td></tr>
+      </table>
+      <div class="activities-block">
+        <div class="lbl">Top Activities</div>
+        <div class="act-list">
+          <span class="act-pill"><b>A7</b> · เริ่ม 1:1 ครั้งที่ 1 (M1)</span>
+          <span class="act-pill"><b>A13</b> · โอนย้าย account แรก (M2)</span>
+          <span class="act-pill"><b>A19</b> · ยืนยัน milestone (M3)</span>
+        </div>
+      </div>
+      <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">7 / 8</span></div>
+    </div>
+  </section>
+
+  <!-- Slide 8 — Quarterly Roadmap -->
+  <section class="slide" data-note="ปิดด้วยภาพรวม timeline ทั้งไตรมาส — เน้นว่า Month 1 คือ foundation, Month 2 คือ execution ที่ควรเห็นความคืบหน้าราว 50%, Month 3 คือ completion และเตรียม Q-End">
+    <div class="kicker">Slide 8 · Quarterly Roadmap</div>
+    <h2>ภาพรวมกิจกรรม 3 เดือน (Q3/2026)</h2>
+    <p class="subtitle">20 กิจกรรมหลัก แบ่งตาม Objective และเดือน — สีตรงกับ Objective ในสไลด์ก่อนหน้า</p>
+    <div class="roadmap">
+      <div class="roadmap-grid">
+        <div class="head"></div>
+        <div class="head">Month 1 · กรกฎาคม</div>
+        <div class="head">Month 2 · สิงหาคม</div>
+        <div class="head">Month 3 · กันยายน</div>
+
+        <div class="rowlabel"><span class="obj-key" style="background:var(--obj1)">●</span>Retention &amp; Renewal</div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj1)">A1</span><span class="act-chip" style="background:var(--obj1)">A2</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj1)">A8</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj1)">A14</span></div>
+
+        <div class="rowlabel"><span class="obj-key" style="background:var(--obj2)">●</span>Revenue Growth</div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj2)">A3</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj2)">A9</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj2)">A15</span></div>
+
+        <div class="rowlabel"><span class="obj-key" style="background:var(--obj3)">●</span>Onboarding &amp; CSAT</div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj3)">A4</span><span class="act-chip" style="background:var(--obj3)">A5</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj3)">A10</span><span class="act-chip" style="background:var(--obj3)">A11</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj3)">A16</span><span class="act-chip" style="background:var(--obj3)">A17</span></div>
+
+        <div class="rowlabel"><span class="obj-key" style="background:var(--obj4)">●</span>SLA &amp; Advocacy</div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj4)">A6</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj4)">A12</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj4)">A18</span></div>
+
+        <div class="rowlabel"><span class="obj-key" style="background:var(--obj5)">●</span>Team Development</div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj5)">A7</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj5)">A13</span></div>
+        <div class="cell"><span class="act-chip" style="background:var(--obj5)">A19</span></div>
+
+        <div class="rowlabel">Cross-cutting</div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell"><span class="act-chip" style="background:var(--text-secondary)">A20 Q-End Prep</span></div>
+      </div>
+      <div class="milestones">
+        <div class="m" style="border-left:none;"><b>Milestone</b></div>
+        <div class="m">CSAT baseline พร้อม · Onboarding SOP + SLA log ใช้งานได้</div>
+        <div class="m">KR1.1 / KR2.1 ~50% · pipeline ทั้งสองสายอยู่ระหว่างปิดดีล</div>
+        <div class="m">ปิดทุก KR ครบ 100% · พร้อมข้อมูลนำเสนอ Q-End</div>
+      </div>
+    </div>
+    <div class="slide-footer"><span class="brand">RAGNAR · KPI PLAN Q3/2026</span><span class="pageno">8 / 8</span></div>
+  </section>
+
+</div>
+
+<button id="notesToggle" onclick="toggleNotes()">Speaker Notes (N)</button>
+<div id="notesPanel"><div class="nlbl">Speaker Notes</div><div id="notesText"></div></div>
+
+<div id="controls">
+  <button class="navbtn" id="prevBtn" onclick="go(-1)">‹</button>
+  <div id="dots"></div>
+  <button class="navbtn" id="nextBtn" onclick="go(1)">›</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsWrap = document.getElementById('dots');
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.addEventListener('click', () => showSlide(i));
+    dotsWrap.appendChild(b);
+  });
+
+  function showSlide(i){
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+    Array.from(dotsWrap.children).forEach((d, idx) => d.classList.toggle('active', idx === current));
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === slides.length - 1;
+    document.getElementById('notesText').textContent = slides[current].dataset.note || '(ไม่มี speaker note สำหรับสไลด์นี้)';
+  }
+  function go(delta){ showSlide(current + delta); }
+  function toggleNotes(){ document.getElementById('notesPanel').classList.toggle('open'); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { go(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { go(-1); e.preventDefault(); }
+    else if (e.key === 'Home') { showSlide(0); }
+    else if (e.key === 'End') { showSlide(slides.length - 1); }
+    else if (e.key.toLowerCase() === 'n') { toggleNotes(); }
+  });
+
+  showSlide(0);
+</script>
+</body>
+</html>
